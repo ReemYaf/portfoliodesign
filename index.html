@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reem Yafawi - AI Portfolio Assistant</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%),
+                linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            animation: subtleShift 10s ease-in-out infinite;
+        }
+
+        @keyframes subtleShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .chat-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 800px;
+            height: 90vh;
+            max-height: 700px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chat-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .profile-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+            background-size: 300% 300%;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            animation: gradientShift 4s ease infinite;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .header-text h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .header-text p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 80% 80%, rgba(120, 219, 255, 0.05) 0%, transparent 50%),
+                #f8fafc;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.bot {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .message.user {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .bot-avatar {
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bot-avatar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: botShimmer 2s infinite;
+        }
+
+        @keyframes botShimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            position: relative;
+        }
+
+        .message.bot .message-content {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid #e2e8f0;
+            border-bottom-left-radius: 6px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            position: relative;
+        }
+
+        .message.bot .message-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            border-radius: 0 2px 2px 0;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            border-bottom-right-radius: 6px;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .message.user .message-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 3px;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .suggested-questions {
+            padding: 0 20px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .suggestion-btn {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(124, 58, 237, 0.1));
+            border: 1px solid rgba(79, 70, 229, 0.3);
+            color: #4f46e5;
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+            font-weight: 500;
+        }
+
+        .suggestion-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(79, 70, 229, 0.1), transparent);
+            transition: left 0.3s ease;
+        }
+
+        .suggestion-btn:hover {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.2), rgba(124, 58, 237, 0.2));
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.2);
+        }
+
+        .suggestion-btn:hover::before {
+            left: 100%;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            gap: 10px;
+        }
+
+        .input-field {
+            flex: 1;
+            border: 1px solid #d1d5db;
+            border-radius: 25px;
+            padding: 12px 20px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .input-field:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .send-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            transform: translate(-50%, -50%);
+        }
+
+        .send-btn:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.4);
+        }
+
+        .send-btn:hover::before {
+            width: 100%;
+            height: 100%;
+        }
+
+        .send-btn:active {
+            transform: scale(0.95);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 12px 16px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            border-bottom-left-radius: 6px;
+            max-width: 70px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #94a3b8;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #64748b;
+            position: relative;
+        }
+
+        .welcome-message::before {
+            content: '✨';
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateX(-50%) translateY(0px); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        .welcome-message h2 {
+            margin-bottom: 10px;
+            color: #1e293b;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .chat-container {
+                height: 100vh;
+                max-height: none;
+                border-radius: 0;
+                margin: 0;
+            }
+
+            .profile-section {
+                flex-direction: row;
+                gap: 10px;
+            }
+
+            .header-text h1 {
+                font-size: 1.3rem;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .suggested-questions {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .suggestion-btn {
+                white-space: normal;
+                text-align: center;
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="profile-section">
+                <div class="avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div class="header-text">
+                    <h1>Reem Yafawi</h1>
+                    <p><span class="status-indicator"></span>AI Portfolio Assistant</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="welcome-message">
+                <h2>👋 Welcome to my portfolio!</h2>
+                <p>I'm Reem's AI assistant. Ask me anything about her experience, skills, or projects!</p>
+            </div>
+        </div>
+
+        <div class="suggested-questions" id="suggestions">
+            <button class="suggestion-btn" onclick="askQuestion('What roles is Reem targeting?')">
+                🎯 Target roles
+            </button>
+            <button class="suggestion-btn" onclick="askQuestion('Tell me about Reem\'s key projects')">
+                🚀 Key projects
+            </button>
+            <button class="suggestion-btn" onclick="askQuestion('What are Reem\'s main skills?')">
+                💡 Skills & experience
+            </button>
+            <button class="suggestion-btn" onclick="askQuestion('Why would Reem be good for UX design?')">
+                🎨 UX design fit
+            </button>
+            <button class="suggestion-btn" onclick="askQuestion('What makes Reem unique?')">
+                ✨ What makes her unique
+            </button>
+            <button class="suggestion-btn" onclick="askQuestion('Tell me about Reem\'s creative side')">
+                🎭 Creative interests
+            </button>
+        </div>
+
+        <div class="chat-input">
+            <input 
+                type="text" 
+                class="input-field" 
+                placeholder="Ask me about Reem's experience..." 
+                id="messageInput"
+                onkeypress="handleKeyPress(event)"
+            >
+            <button class="send-btn" onclick="sendMessage()" id="sendBtn">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const responses = {
+            "target roles": [
+                "Reem is primarily targeting UX Designer positions! 🎨 She's currently pursuing a Google UX Design certification and has a unique background combining digital marketing with interior design. This gives her a distinctive perspective on user experience - she understands both the technical aspects of digital interfaces and the spatial, aesthetic elements that make experiences truly engaging.",
+                "She's also interested in Marketing roles, particularly Digital Marketing positions where she can leverage her 4+ years of experience driving campaigns and her expertise with tools like Google Ads, Hootsuite, and Adobe Creative Suite. Her analytical mind paired with creative vision makes her perfect for roles that need both! 📊✨"
+            ],
+            "key projects": [
+                "One of Reem's standout projects was at Achēv, where she executed integrated digital marketing campaigns that increased audience engagement by 15%! 🚀 She managed a $30,000 budget and generated 200 leads per month while achieving 20% growth in social media following across three platforms.",
+                "At Sheridan College, she redesigned five internal web pages using wireframes, which increased website traffic by 500 students per month according to Google Analytics! 📈 She also created marketing materials that attracted 7,000 students and boosted orientation participation by 50%.",
+                "In her interior design career, she managed over 100 client accounts from conception to final construction! 🏡 She maintained such excellent relationships that she generated 25% referrals monthly and increased revenue by 30% within one year. Talk about client satisfaction! 😊"
+            ],
+            "skills": [
+                "Reem has a fantastic blend of technical and creative skills! 💻🎨 She's proficient in Adobe Creative Suite, Google Ads, Hootsuite, and Ubersuggest. She also has basic HTML knowledge and experience with 3D Max and AutoCAD from her interior design background.",
+                "Her certifications include Digital Marketing, Social Media Marketing, Email Marketing, Google Analytics, and she's currently pursuing Google UX Design certification! 🏆 She's fluent in Arabic and has interests in AI, 2D cartoon animation, and creating non-coding apps!",
+                "What makes her unique is combining 4 years of digital marketing experience with 4 years of interior design project management. This gives her both analytical marketing skills and a strong eye for aesthetics and user-centered design. She literally thinks in 3D! 🌟"
+            ],
+            "ux design": [
+                "Reem would be excellent for UX design roles! 🎯 Her interior design background means she already thinks about how people move through and interact with spaces - which translates perfectly to digital user journeys. She understands how aesthetics and functionality must work together.",
+                "Her marketing experience gives her deep insight into user behavior, analytics, and what drives engagement. 📊 She's used wireframing at Sheridan College and has hands-on experience improving user experiences (like increasing website traffic by 500 students per month).",
+                "She's actively pursuing Google UX Design certification and has experience with design communication, presentation, and rendering from her interior design degree. Plus, her psychology coursework gives her understanding of human behavior - crucial for UX! 🧠💡"
+            ],
+            "unique": [
+                "What makes Reem truly unique is her cross-cultural perspective! 🌍 Having worked in both Canada and the UAE, she brings a global mindset to problem-solving and user experience design.",
+                "Her combination of analytical marketing skills with spatial design thinking is rare in the industry! She can analyze user data AND create beautiful, functional experiences. It's like having a data scientist and an artist in one person! 📊🎨",
+                "Plus, she's passionate about sustainability and AI - she's always looking at how technology can create better experiences while being environmentally conscious. She even won Sheridan's Creative Edge Marketing Challenge! 🏆✨"
+            ],
+            "creative": [
+                "Reem's creative side is amazing! 🎭 She's into 2D cartoon animation and creating non-coding apps - she loves bringing ideas to life visually. Her interior design background shows in everything she creates - there's always this perfect balance of beauty and function.",
+                "She's fascinated by AI and how it can enhance creative processes! 🤖 She sees technology as a creative tool, not a replacement for human creativity. Plus, her multilingual abilities (Arabic and English) give her unique insight into designing for diverse audiences.",
+                "Her sustainability passion shows her forward-thinking approach - she's not just designing for today, but for a better tomorrow! 🌱 She volunteered with Mission Zero at Sheridan, researching innovative ways to combat global warming."
+            ],
+            "background": [
+                "Reem has a diverse and impressive background! She holds a BA (Hons) in Interior Design from ALHOSN University (Summa Cum Laude, 3.96 GPA) and a Marketing Management Post-graduate Certificate from Sheridan College (High Honors, 3.90 GPA). Academic excellence runs in her DNA! 📚⭐",
+                "She has over 8 years of professional experience - 4 years in digital marketing and 4 years managing interior design projects. She's worked at Achēv as a Marketing Assistant, Sheridan College in Student Affairs, and Luxury & More Interiors as an Interior Designer.",
+                "She won Sheridan's Creative Edge Marketing Challenge in 2021 and was the highest GPA student in her Interior Design program! 🏆 She's passionate about sustainability, AI, and creating engaging digital experiences that make a positive impact."
+            ],
+            "contact": [
+                "You can reach Reem at ryafawi@gmail.com or connect with her on LinkedIn at linkedin.com/in/reem-yafawi! 📧 She's based in Mississauga, Ontario and you can also check out her portfolio at bit.ly/reemyafawi!",
+                "She'd love to chat about potential opportunities or just discuss UX design, marketing, or how interior design principles apply to digital experiences! 💬✨"
+            ],
+            "default": [
+                "That's a great question! 🤔 While I don't have specific information about that, I can tell you that Reem brings a unique combination of digital marketing expertise and design thinking to every role. Her experience spans campaign management, user experience optimization, and client relationship building.",
+                "I'd love to help you learn more about Reem! ✨ Try asking about her target roles, key projects, skills, what makes her unique, or her creative interests. You can also contact her directly at ryafawi@gmail.com for more specific questions!"
+            ]
+        };
+
+        function findBestResponse(question) {
+            const q = question.toLowerCase();
+            
+            if (q.includes('role') || q.includes('target') || q.includes('position') || q.includes('job')) {
+                return responses["target roles"];
+            }
+            if (q.includes('project') || q.includes('work') || q.includes('achievement') || q.includes('accomplishment')) {
+                return responses["key projects"];
+            }
+            if (q.includes('skill') || q.includes('experience') || q.includes('tool') || q.includes('software') || q.includes('certification')) {
+                return responses["skills"];
+            }
+            if (q.includes('ux') || q.includes('design') || q.includes('user') || q.includes('interface')) {
+                return responses["ux design"];
+            }
+            if (q.includes('unique') || q.includes('special') || q.includes('different') || q.includes('stand out')) {
+                return responses["unique"];
+            }
+            if (q.includes('creative') || q.includes('hobby') || q.includes('interest') || q.includes('animation') || q.includes('art')) {
+                return responses["creative"];
+            }
+            if (q.includes('background') || q.includes('education') || q.includes('about') || q.includes('bio') || q.includes('story')) {
+                return responses["background"];
+            }
+            if (q.includes('contact') || q.includes('email') || q.includes('reach') || q.includes('linkedin')) {
+                return responses["contact"];
+            }
+            
+            return responses["default"];
+        } design"];
+            }
+            if (q.includes('background') || q.includes('education') || q.includes('about') || q.includes('bio') || q.includes('story')) {
+                return responses["background"];
+            }
+            if (q.includes('contact') || q.includes('email') || q.includes('reach') || q.includes('linkedin')) {
+                return responses["contact"];
+            }
+            
+            return responses["default"];
+        }
+
+        function addMessage(content, isUser = false) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+
+            if (isUser) {
+                messageDiv.innerHTML = `
+                    <div class="message-content">${content}</div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="bot-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="message-content">${content}</div>
+                `;
+            }
+
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const messagesContainer = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.id = 'typing-indicator';
+            typingDiv.innerHTML = `
+                <div class="bot-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="typing-indicator">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            `;
+
+            messagesContainer.appendChild(typingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const typingIndicator = document.getElementById('typing-indicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, true);
+            input.value = '';
+
+            // Show typing indicator
+            showTypingIndicator();
+
+            // Hide suggestions after first message
+            document.getElementById('suggestions').style.display = 'none';
+
+            // Simulate AI thinking time
+            setTimeout(() => {
+                removeTypingIndicator();
+                
+                const responseOptions = findBestResponse(message);
+                const randomResponse = responseOptions[Math.floor(Math.random() * responseOptions.length)];
+                
+                addMessage(randomResponse);
+            }, 1000 + Math.random() * 1000);
+        }
+
+        function askQuestion(question) {
+            document.getElementById('messageInput').value = question;
+            sendMessage();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Add welcome message
+        setTimeout(() => {
+            addMessage("Hi there! 👋 I'm Reem's AI portfolio assistant. I'm here to help you learn about her experience, skills, and what makes her an excellent candidate for your team. What would you like to know?");
+        }, 500);
+    </script>
+</body>
+</html>
